@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS-Friendly Resume Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ATS-Friendly Resume Generator</h1>
+            <p>Create or validate a resume optimized for Applicant Tracking Systems</p>
+        </header>
+
+        <!-- Mode Selection -->
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('create')" id="createBtn">
+                <span class="mode-icon">📝</span>
+                Create Resume
+            </button>
+            <button class="mode-btn" onclick="switchMode('check')" id="checkBtn">
+                <span class="mode-icon">✅</span>
+                Check ATS Friendly
+            </button>
+        </div>
+
+        <div class="main-content" id="createMode">
+            <div class="form-section">
+                <h2>Resume Information</h2>
+                
+                <!-- Personal Information -->
+                <section class="form-section-group">
+                    <h3>Personal Information</h3>
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" placeholder="john@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone *</label>
+                            <input type="tel" id="phone" placeholder="+91 98765 43210" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" placeholder="City, State">
+                        </div>
+                        <div class="form-group">
+                            <label for="website">Website/Portfolio</label>
+                            <input type="url" id="website" placeholder="https://yourwebsite.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="linkedIn">LinkedIn</label>
+                        <input type="url" id="linkedIn" placeholder="https://linkedin.com/in/yourprofile">
+                    </div>
+                </section>
+
+                <!-- Professional Summary -->
+                <section class="form-section-group">
+                    <h3>Professional Summary</h3>
+                    <div class="form-group">
+                        <label for="summary">Summary (Optional)</label>
+                        <textarea id="summary" rows="4" placeholder="Brief professional overview..."></textarea>
+                    </div>
+                </section>
+
+                <!-- Experience -->
+                <section class="form-section-group">
+                    <h3>Work Experience</h3>
+                    <div id="experienceContainer"></div>
+                    <button type="button" class="btn-add" onclick="addExperience()">+ Add Experience</button>
+                </section>
+
+                <!-- Education -->
+                <section class="form-section-group">
+                    <h3>Education</h3>
+                    <div id="educationContainer"></div>
+                    <button type="button" class="btn-add" onclick="addEducation()">+ Add Education</button>
+                </section>
+
+                <!-- Skills -->
+                <section class="form-section-group">
+                    <h3>Skills</h3>
+                    <div class="form-group">
+                        <label for="skills">Skills (comma-separated)</label>
+                        <textarea id="skills" rows="3" placeholder="JavaScript, Python, Project Management, Leadership..."></textarea>
+                    </div>
+                </section>
+
+                <!-- Certifications -->
+                <section class="form-section-group">
+                    <h3>Certifications (Optional)</h3>
+                    <div id="certificationContainer"></div>
+                    <button type="button" class="btn-add" onclick="addCertification()">+ Add Certification</button>
+                </section>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-generate" onclick="generateResume()">Generate Resume</button>
+                    <button type="button" class="btn-reset" onclick="resetForm()">Clear Form</button>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h2>Resume Preview</h2>
+                <div class="preview-controls">
+                    <button type="button" class="btn-export" id="btnPDF" onclick="downloadPDF()">Download PDF</button>
+                    <button type="button" class="btn-export" id="btnHTML" onclick="downloadHTML()">Download HTML</button>
+                </div>
+                <div id="resumePreview" class="resume-preview" role="region" aria-label="Resume Preview">
+                    <p style="text-align: center; color: #999;">Your resume preview will appear here</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ATS Checking Mode -->
+        <div class="main-content hidden" id="checkMode">
+            <div class="form-section">
+                <h2>Check ATS Friendliness</h2>
+                
+                <section class="form-section-group">
+                    <h3>Upload or Paste Resume</h3>
+                    <div class="form-group">
+                        <label for="resumeInput">Choose input method:</label>
+                        <div class="input-tabs">
+                            <button type="button" class="tab-btn active" onclick="switchInputMethod('paste', event)">Paste Resume</button>
+                            <button type="button" class="tab-btn" onclick="switchInputMethod('upload', event)">Upload PDF</button>
+                        </div>
+                    </div>
+
+                    <div id="pasteMethod">
+                        <div class="form-group">
+                            <label for="resumeText">Paste your resume text:</label>
+                            <textarea id="resumeText" rows="12" placeholder="Paste your resume content here..."></textarea>
+                        </div>
+                    </div>
+
+                    <div id="uploadMethod" class="hidden">
+                        <div class="form-group">
+                            <label for="pdfFile">Upload PDF resume:</label>
+                            <input type="file" id="pdfFile" accept=".pdf" onchange="handlePDFUpload(event)">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jobDescription">Job Description (Optional):</label>
+                        <textarea id="jobDescription" rows="6" placeholder="Paste the job description to compare keywords..."></textarea>
+                    </div>
+                </section>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-generate" onclick="analyzeResume()">Analyze Resume</button>
+                    <button type="button" class="btn-reset" onclick="resetCheckForm()">Clear</button>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h2>Analysis Results</h2>
+                <div id="analysisResults" class="analysis-results">
+                    <p style="text-align: center; color: #999;">Analysis results will appear here</p>
+                </div>
+                <div class="preview-controls" style="margin-top: 15px;">
+                    <button type="button" class="btn-export" onclick="exportAnalysisResults()">Export Results</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
